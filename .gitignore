@@ -1,0 +1,34 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local RAG data and generated indexes
+data/raw/
+data/index/
+*.jsonl
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# Logs
+*.log
+logs/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+EOF

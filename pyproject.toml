@@ -1,0 +1,40 @@
+[project]
+name = "month2-rag-manual"
+version = "0.1.0"
+description = "Manual RAG pipeline and embedding comparisons in Python"
+readme = "README.md"
+authors = [
+    { name = "rubengarcianieto" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "faiss-cpu>=1.16.1",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+month2-rag-manual = "month2_rag_manual:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
