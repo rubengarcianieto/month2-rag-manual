@@ -1,95 +1,181 @@
-"""Download sample files from public reference repositories into data/raw."""
-
-from __future__ import annotations
+"""Download reproducible sample files from public reference repositories."""
 
 import argparse
+from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import Path
+import sys
 import urllib.error
 import urllib.request
-from pathlib import Path
 
+RAW_GITHUB_BASE = "https://raw.githubusercontent.com"
 DEFAULT_RAW_DIR = Path("data/raw")
+MANIFEST_FILENAME = "MANIFEST.json"
 
-TARGETS: list[tuple[str, str, str]] = [
-    ("liyedanpdx", "llm-python-patterns", "README.md"),
-    ("liyedanpdx", "llm-python-patterns", "config.py"),
-    ("liyedanpdx", "llm-python-patterns", "claudecode_templates/README.md"),
-    (
-        "liyedanpdx",
-        "llm-python-patterns",
-        "claudecode_templates/llm_pattern_decision_guide.md",
+
+@dataclass(frozen=True)
+class CorpusTarget:
+    """Pinned source file descriptor for reproducible corpus downloads."""
+
+    repo: str
+    commit: str
+    remote_path: str
+    local_relpath: Path
+
+    @property
+    def raw_url(self) -> str:
+        """Build the raw GitHub URL pinned to an immutable commit SHA."""
+        clean_path = self.remote_path.lstrip("/")
+        return f"{RAW_GITHUB_BASE}/{self.repo}/{self.commit}/{clean_path}"
+
+
+# Replace each placeholder with the full 40-character commit SHA from the target repo.
+TARGETS: tuple[CorpusTarget, ...] = (
+    CorpusTarget(
+        repo="liyedanpdx/llm-python-patterns",
+        commit="27fbcd9a6f80b8ad1a8876b72550a270d3b8ed87",
+        remote_path="README.md",
+        local_relpath=Path("llm-python-patterns/README.md"),
     ),
-    ("hemantsingh443", "blackboard-core", "README.md"),
-    ("hemantsingh443", "blackboard-core", "examples/__init__.py"),
-    ("hemantsingh443", "blackboard-core", "examples/coding_agent.py"),
-    ("hemantsingh443", "blackboard-core", "examples/competitor_analysis.py"),
-    ("hemantsingh443", "blackboard-core", "examples/research_assistant.py"),
-    ("hemantsingh443", "blackboard-core", "examples/resume_screener.py"),
-    ("rishabbahal9", "local-RAG-FAISS", "Readme.md"),
-]
+    CorpusTarget(
+        repo="hemantsingh443/blackboard-core",
+        commit="8430318b4a7a491beeb2188af2a389b6981530f6",
+        remote_path="README.md",
+        local_relpath=Path("blackboard-core/README.md"),
+    ),
+    CorpusTarget(
+        repo="rishabbahal9/local-RAG-FAISS",
+        commit="99a56c569b039a92b314c68093ef3dbb6dd16fa4",
+        remote_path="README.md",
+        local_relpath=Path("local-RAG-FAISS/README.md"),
+    ),
+)
 
 
-def download_file(url: str, dest: Path, timeout: float = 15.0) -> bool:
-    """Download a single file from URL to dest. Returns True on success."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
+def compute_sha256(file_path: Path) -> str:
+    """Compute the lowercase hex SHA-256 digest of a file."""
+    digest = hashlib.sha256()
+    with file_path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def download_file(url: str, destination: Path, timeout: float = 30.0) -> bytes:
+    """Download content from a URL and return the raw bytes."""
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "month2-rag-manual-corpus-fetcher"},
+        headers={"User-Agent": "month2-rag-manual-corpus-fetcher/1.0"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            content = response.read()
-    except (urllib.error.URLError, TimeoutError) as exc:
-        print(f"[SKIP] {url} -> {exc}")
-        return False
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
 
-    dest.write_bytes(content)
-    print(f"[OK]   {dest} ({len(content)} bytes)")
-    return True
+
+def write_manifest(
+    raw_dir: Path,
+    targets: tuple[CorpusTarget, ...],
+) -> Path:
+    """Write SHA-256 hashes and provenance metadata for downloaded corpus files."""
+    entries: list[dict[str, object]] = []
+    for target in targets:
+        dest = raw_dir / target.local_relpath
+        if not dest.is_file():
+            continue
+        entries.append(
+            {
+                "file": target.local_relpath.as_posix(),
+                "repo": target.repo,
+                "commit": target.commit,
+                "remote_path": target.remote_path,
+                "sha256": compute_sha256(dest),
+                "size_bytes": dest.stat().st_size,
+            }
+        )
+
+    manifest_path = raw_dir / MANIFEST_FILENAME
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "files": entries,
+    }
+    manifest_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return manifest_path
 
 
 def fetch_corpus(
     raw_dir: Path = DEFAULT_RAW_DIR,
-    branch: str = "main",
+    targets: tuple[CorpusTarget, ...] = TARGETS,
     overwrite: bool = False,
-) -> None:
-    """Download configured sample files into raw_dir."""
-    downloaded = 0
-    for owner, repo, rel_path in TARGETS:
-        dest = raw_dir / owner / repo / rel_path
+    timeout: float = 30.0,
+) -> int:
+    """Fetch pinned corpus targets into raw_dir and update MANIFEST.json."""
+    downloaded_count = 0
+    for target in targets:
+        dest = raw_dir / target.local_relpath
         if dest.exists() and not overwrite:
-            print(f"[EXISTS] {dest} (use --overwrite to re-download)")
+            print(f"[SKIP] Already exists: {dest}")
             continue
-        url = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{rel_path}"
-        if download_file(url, dest):
-            downloaded += 1
 
-    print(f"Done. Newly downloaded files: {downloaded}/{len(TARGETS)}")
+        try:
+            content = download_file(target.raw_url, dest, timeout=timeout)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            print(f"[SKIP] Failed to download {target.raw_url}: {exc}", file=sys.stderr)
+            continue
+
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(content)
+        downloaded_count += 1
+        print(f"[OK] Downloaded: {dest}")
+
+    manifest_path = write_manifest(raw_dir, targets)
+    print(f"[OK] Wrote manifest: {manifest_path}")
+    return downloaded_count
 
 
-def main() -> None:
-    """Parse CLI arguments and fetch the sample corpus."""
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI arguments for the corpus fetcher."""
     parser = argparse.ArgumentParser(
-        description="Download public sample files for month2-rag-manual."
+        description="Download reproducible sample files into data/raw/."
     )
     parser.add_argument(
         "--raw-dir",
         type=Path,
         default=DEFAULT_RAW_DIR,
-        help="Destination directory for downloaded files (default: data/raw)",
-    )
-    parser.add_argument(
-        "--branch",
-        default="main",
-        help="Repository branch name on GitHub (default: main)",
+        help="Target directory for raw corpus files and MANIFEST.json.",
     )
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Overwrite existing local files",
+        help="Re-download files even if they already exist locally.",
     )
-    args = parser.parse_args()
-    fetch_corpus(raw_dir=args.raw_dir, branch=args.branch, overwrite=args.overwrite)
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=30.0,
+        help="Network timeout in seconds per request.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint."""
+    args = parse_args(argv)
+    if args.timeout <= 0:
+        print("Error: --timeout must be greater than 0.", file=sys.stderr)
+        return 2
+
+    downloaded = fetch_corpus(
+        raw_dir=args.raw_dir,
+        targets=TARGETS,
+        overwrite=args.overwrite,
+        timeout=args.timeout,
+    )
+    print(f"Done. Newly downloaded files: {downloaded}/{len(TARGETS)}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
