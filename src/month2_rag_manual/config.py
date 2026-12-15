@@ -1,14 +1,17 @@
 """Configuration loader for the manual RAG pipeline and provider benchmarks."""
 
-import os
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from dotenv import load_dotenv
 
 EmbeddingProvider = Literal["ollama", "voyage"]
 ChatProvider = Literal["ollama", "anthropic"]
+
+VALID_EMBEDDING_PROVIDERS: tuple[EmbeddingProvider, ...] = get_args(EmbeddingProvider)
+VALID_CHAT_PROVIDERS: tuple[ChatProvider, ...] = get_args(ChatProvider)
 
 # Storage & chunking defaults
 DEFAULT_RAW_DIR = Path("data/raw")
@@ -39,6 +42,28 @@ DEFAULT_MAX_RETRIES = 3
 def _read_env(name: str, default: str = "") -> str:
     """Return an environment variable stripped of whitespace, or the default."""
     return os.getenv(name, default).strip()
+
+
+def _read_int_env(name: str, default: int) -> int:
+    """Parse an integer environment variable or raise ValueError naming the variable."""
+    raw_value = _read_env(name, str(default))
+    try:
+        return int(raw_value)
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid integer for {name}={raw_value!r}."
+        ) from exc
+
+
+def _read_float_env(name: str, default: float) -> float:
+    """Parse a float environment variable or raise ValueError naming the variable."""
+    raw_value = _read_env(name, str(default))
+    try:
+        return float(raw_value)
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid float for {name}={raw_value!r}."
+        ) from exc
 
 
 def _parse_source_paths(raw_value: str) -> tuple[Path, ...]:
@@ -103,7 +128,9 @@ class RagConfig:
             f"anthropic_model={self.anthropic_model!r}, "
             f"chunk_size={self.chunk_size!r}, "
             f"chunk_overlap={self.chunk_overlap!r}, "
-            f"top_k={self.top_k!r})"
+            f"top_k={self.top_k!r}, "
+            f"timeout_seconds={self.timeout_seconds!r}, "
+            f"max_retries={self.max_retries!r})"
         )
 
     def require_voyage_api_key(self) -> str:
@@ -136,28 +163,28 @@ class RagConfig:
             load_dotenv()
 
         embed_provider_raw = _read_env("RAG_EMBED_PROVIDER", "ollama").lower()
-        if embed_provider_raw not in ("ollama", "voyage"):
+        if embed_provider_raw not in VALID_EMBEDDING_PROVIDERS:
             raise ValueError(
                 f"Invalid RAG_EMBED_PROVIDER={embed_provider_raw!r}. "
-                "Expected 'ollama' or 'voyage'."
+                f"Expected one of {VALID_EMBEDDING_PROVIDERS}."
             )
 
         chat_provider_raw = _read_env("RAG_CHAT_PROVIDER", "ollama").lower()
-        if chat_provider_raw not in ("ollama", "anthropic"):
+        if chat_provider_raw not in VALID_CHAT_PROVIDERS:
             raise ValueError(
                 f"Invalid RAG_CHAT_PROVIDER={chat_provider_raw!r}. "
-                "Expected 'ollama' or 'anthropic'."
+                f"Expected one of {VALID_CHAT_PROVIDERS}."
             )
 
         raw_dir = Path(_read_env("RAG_RAW_DIR", str(DEFAULT_RAW_DIR)))
         index_dir = Path(_read_env("RAG_INDEX_DIR", str(DEFAULT_INDEX_DIR)))
         extra_paths = _parse_source_paths(_read_env("RAG_SOURCE_PATHS", ""))
 
-        chunk_size = int(_read_env("RAG_CHUNK_SIZE", str(DEFAULT_CHUNK_SIZE)))
-        chunk_overlap = int(_read_env("RAG_CHUNK_OVERLAP", str(DEFAULT_CHUNK_OVERLAP)))
-        top_k = int(_read_env("RAG_TOP_K", str(DEFAULT_TOP_K)))
-        timeout = float(_read_env("RAG_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)))
-        retries = int(_read_env("RAG_MAX_RETRIES", str(DEFAULT_MAX_RETRIES)))
+        chunk_size = _read_int_env("RAG_CHUNK_SIZE", DEFAULT_CHUNK_SIZE)
+        chunk_overlap = _read_int_env("RAG_CHUNK_OVERLAP", DEFAULT_CHUNK_OVERLAP)
+        top_k = _read_int_env("RAG_TOP_K", DEFAULT_TOP_K)
+        timeout = _read_float_env("RAG_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
+        retries = _read_int_env("RAG_MAX_RETRIES", DEFAULT_MAX_RETRIES)
 
         if chunk_size <= 0:
             raise ValueError("RAG_CHUNK_SIZE must be greater than 0.")
@@ -165,6 +192,10 @@ class RagConfig:
             raise ValueError("RAG_CHUNK_OVERLAP must be >= 0 and < RAG_CHUNK_SIZE.")
         if top_k <= 0:
             raise ValueError("RAG_TOP_K must be greater than 0.")
+        if timeout <= 0:
+            raise ValueError("RAG_TIMEOUT_SECONDS must be greater than 0.")
+        if retries < 0:
+            raise ValueError("RAG_MAX_RETRIES must be >= 0.")
 
         return cls(
             raw_dir=raw_dir,
@@ -173,8 +204,8 @@ class RagConfig:
             chunk_size=chunk_size,
             chunk_overlap=chunk_overlap,
             top_k=top_k,
-            embedding_provider=embed_provider_raw,  # type: ignore[arg-type]
-            chat_provider=chat_provider_raw,  # type: ignore[arg-type]
+            embedding_provider=embed_provider_raw,
+            chat_provider=chat_provider_raw,
             ollama_base_url=_read_env("OLLAMA_BASE_URL", DEFAULT_OLLAMA_BASE_URL),
             ollama_embed_model=_read_env(
                 "OLLAMA_EMBED_MODEL", DEFAULT_OLLAMA_EMBED_MODEL
@@ -196,3 +227,4 @@ class RagConfig:
             timeout_seconds=timeout,
             max_retries=retries,
         )
+    
