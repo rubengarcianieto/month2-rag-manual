@@ -1,12 +1,17 @@
 # month2-rag-manual
 
-Manual Retrieval-Augmented Generation (RAG) pipeline built from scratch in Python as part of Month 2 of an 8-month AI Orchestration study plan (technical groundwork for [SNAIL](https://github.com/rubengarcianieto/snail)).
+Manual Retrieval-Augmented Generation (RAG) pipeline built from scratch in Python as part of Month 2 of an 8-month AI Orchestration study plan (technical groundwork for [SNAIL](https://github.com/rubengarcianieto/snail))[cite: 2].
 
-Instead of relying on high-level orchestration frameworks, this repository implements the retrieval pipeline explicitly—document loading, chunking, embedding generation, lightweight vector indexing/search, and context injection before generation—and compares embedding providers (such as Voyage AI and local models via Ollama) while supporting optional local source folders without duplicating files.
+Instead of relying on high-level orchestration frameworks, this repository is designed to implement the retrieval pipeline explicitly—document loading, chunking, embedding generation, lightweight vector indexing/search, and context injection before generation—and compare embedding providers (Voyage AI and local models via Ollama, planned) while supporting optional local source folders without duplicating files.
+
+## Status
+
+- **Implemented:** `src/month2_rag_manual/config.py`, `scripts/fetch_corpus.py`, project configuration (`pyproject.toml`, `.env.example`, `.gitignore`, `.python-version`, `uv.lock`), and initial documentation (`README.md`).
+- **Planned:** `loader.py`, `chunker.py`, `embedder.py`, `store.py`, `retriever.py`, `pipeline.py`, `tests/`, and provider benchmark comparisons between Voyage AI and Ollama.
 
 ## Context in the Study Plan
 
-- **Scope:** Hand-built RAG pipeline (`loading` -> `chunking` -> `embeddings` -> `vector store` -> `retrieval` -> `generation`) and controlled comparisons across embedding providers.
+- **Scope:** Hand-built RAG pipeline (`loading` -> `chunking` -> `embeddings` -> `vector store` -> `retrieval` -> `generation`) and controlled comparisons across embedding providers (planned).
 - **Local-first design:** Built for Python 3.14, `uv`, FAISS, and Ollama on a local machine (such as an 8 GB VRAM GPU) without requiring Docker for this module (Docker belongs to the CLI agent stage of Month 2).
 
 ## Project Layout
@@ -15,22 +20,25 @@ Instead of relying on high-level orchestration frameworks, this repository imple
 month2-rag-manual/
 ├── data/
 │   ├── raw/            # Downloaded public sample files (ignored in Git)
-│   └── index/          # Generated vector indexes and metadata (ignored in Git)
+│   └── index/          # Generated vector indexes and metadata (ignored in Git; planned)
 ├── scripts/
 │   └── fetch_corpus.py # Script to download public sample files into data/raw/
 ├── src/
 │   └── month2_rag_manual/
+│       ├── __init__.py
 │       ├── config.py       # Settings, paths, chunking defaults, provider config
-│       ├── loader.py       # Document discovery and metadata extraction
-│       ├── chunker.py      # Text and code-aware chunking
-│       ├── embedder.py     # Embedding interface + Voyage and Ollama providers
-│       ├── store.py        # Vector index persistence and similarity search
-│       ├── retriever.py    # Top-k retrieval and prompt context formatting
-│       └── pipeline.py     # End-to-end retrieval + generation orchestration
-├── tests/
+│       ├── loader.py       # Document discovery and metadata extraction (planned)
+│       ├── chunker.py      # Text and code-aware chunking (planned)
+│       ├── embedder.py     # Embedding interface + Voyage and Ollama providers (planned)
+│       ├── store.py        # Vector index persistence and similarity search (planned)
+│       ├── retriever.py    # Top-k retrieval and prompt context formatting (planned)
+│       └── pipeline.py     # End-to-end retrieval + generation orchestration (planned)
+├── tests/              # Unit and integration tests (planned)
 ├── .env.example
 ├── .gitignore
+├── .python-version
 ├── pyproject.toml
+├── uv.lock
 └── README.md
 ```
 
@@ -38,8 +46,8 @@ month2-rag-manual/
 
 - **Python 3.14** and **[uv](https://docs.astral.sh/uv/)** for dependency and environment management.
 - **FAISS** (`faiss-cpu`, installed automatically via `uv sync`) for local vector indexing and similarity search.
-- **[Ollama](https://ollama.com/)** running locally (`http://localhost:11434` by default) if using local embedding models (for example, `nomic-embed-text`) or local generation models (for example, `llama3.1:8b`).
-- Optional: a **Voyage AI** API key (`VOYAGE_API_KEY`) if you want to compare cloud embeddings against local Ollama embeddings.
+- **[Ollama](https://ollama.com/)** running locally (`http://localhost:11434` by default) for local embedding models (such as `nomic-embed-text`) and local generation models (such as `llama3.1:8b`).
+- Optional: a **Voyage AI** API key (`VOYAGE_API_KEY`) and an **Anthropic** API key (`ANTHROPIC_API_KEY`) if you want to run planned cloud comparisons against local Ollama models.
 - **Docker is not needed** for this manual RAG project.
 
 ## Setup
@@ -61,7 +69,7 @@ uv run python scripts/fetch_corpus.py
 ```
 
 ### 2. Optional local folders (no file duplication)
-You can point the configuration to existing local directories or files (for example via `RAG_SOURCE_PATHS` in `.env` or CLI options) to index personal notes and code directly in place without copying them into `data/raw/`.
+Planned support in the pipeline will allow pointing configuration to existing local directories or files (for example via `RAG_SOURCE_PATHS`) to index personal notes and code directly in place without copying them into `data/raw/`.
 
 ## Linting & Tests
 
