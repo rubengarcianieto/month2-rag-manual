@@ -21,8 +21,7 @@ async def main() -> None:
     raw = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
 
     cases_inputs: list[tuple[str, set[str]]] = [
-        (item["question"], set(item["expected_sources"]))
-        for item in raw
+        (item["question"], set(item["expected_sources"])) for item in raw
     ]
 
     ranked_lists: list[list[str]] = []
@@ -51,9 +50,7 @@ async def main() -> None:
     report_k = max(KS)
     report = summarize_results(eval_cases, k=report_k)
 
-    mean_query_seconds = (
-        round(sum(latencies) / len(latencies), 4) if latencies else 0.0
-    )
+    mean_query_seconds = round(sum(latencies) / len(latencies), 4) if latencies else 0.0
 
     summary: dict[str, object] = {
         "provider": config.embedding_provider,

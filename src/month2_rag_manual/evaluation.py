@@ -1,7 +1,7 @@
 """Retrieval evaluation metrics and benchmark aggregation."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 
 def _dedupe_preserve_order(items: list[str]) -> list[str]:
@@ -52,7 +52,7 @@ def precision_at_k(ranked_sources: list[str], expected: set[str], k: int) -> flo
 
 
 def average_precision(ranked_sources: list[str], expected: set[str]) -> float:
-    """Compute Average Precision (AP) over unique ranked sources for binary relevance."""
+    """Compute Average Precision (AP) over unique sources."""
     if not expected:
         return 0.0
     unique_sources = _dedupe_preserve_order(ranked_sources)
@@ -87,8 +87,7 @@ def ndcg_at_k(
     )
     ideal_rels = sorted((rel(doc) for doc in expected), reverse=True)[:k]
     idcg = sum(
-        gain / math.log2(rank + 1)
-        for rank, gain in enumerate(ideal_rels, start=1)
+        gain / math.log2(rank + 1) for rank, gain in enumerate(ideal_rels, start=1)
     )
     if idcg == 0.0:
         return 0.0
@@ -159,7 +158,9 @@ def summarize_results(cases: list[EvalCase], k: int) -> EvalReport:
             1.0 for c in answerable if hit_at_k(c.ranked_sources, c.expected_sources, k)
         )
         / n,
-        mrr=sum(reciprocal_rank(c.ranked_sources, c.expected_sources) for c in answerable)
+        mrr=sum(
+            reciprocal_rank(c.ranked_sources, c.expected_sources) for c in answerable
+        )
         / n,
         map_score=sum(
             average_precision(c.ranked_sources, c.expected_sources) for c in answerable

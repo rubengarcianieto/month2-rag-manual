@@ -27,7 +27,7 @@ def test_hit_at_k_basic_and_edge_cases() -> None:
 
 
 def test_reciprocal_rank_and_first_relevant_rank() -> None:
-    """RR returns 1/rank of first match; first_relevant_rank returns 1-based position."""
+    """RR returns 1/rank; first_relevant_rank returns 1-based index."""
     ranked = ["x.md", "y.md", "z.md", "y.md"]
 
     assert first_relevant_rank(ranked, {"y.md"}) == 2
@@ -88,7 +88,7 @@ def test_ndcg_at_k_binary_and_custom_gains() -> None:
 
 
 def test_summarize_results_separates_abstain_cases() -> None:
-    """Empty expected_sources count as abstain and are excluded from retrieval averages."""
+    """Empty expected_sources count as abstain and stay out of averages."""
     cases = [
         EvalCase(
             question="Q1",

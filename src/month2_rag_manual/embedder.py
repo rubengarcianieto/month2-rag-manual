@@ -107,6 +107,7 @@ class OllamaEmbedder:
         vectors = await self._embed_batch([self._query_prefix + text])
         return vectors[0]
 
+
 def create_embedder(config: RagConfig) -> OllamaEmbedder:
     """Return the embedder selected by config.embedding_provider."""
     if config.embedding_provider == "ollama":
