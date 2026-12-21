@@ -1,13 +1,13 @@
 """Download reproducible sample files from public reference repositories."""
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
 
 RAW_GITHUB_BASE = "https://raw.githubusercontent.com"
 DEFAULT_RAW_DIR = Path("data/raw")

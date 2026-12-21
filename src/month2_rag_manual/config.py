@@ -1,7 +1,7 @@
 """Configuration loader for the manual RAG pipeline and provider benchmarks."""
 
-from dataclasses import dataclass, field
 import os
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -50,9 +50,7 @@ def _read_int_env(name: str, default: int) -> int:
     try:
         return int(raw_value)
     except ValueError as exc:
-        raise ValueError(
-            f"Invalid integer for {name}={raw_value!r}."
-        ) from exc
+        raise ValueError(f"Invalid integer for {name}={raw_value!r}.") from exc
 
 
 def _read_float_env(name: str, default: float) -> float:
@@ -61,9 +59,7 @@ def _read_float_env(name: str, default: float) -> float:
     try:
         return float(raw_value)
     except ValueError as exc:
-        raise ValueError(
-            f"Invalid float for {name}={raw_value!r}."
-        ) from exc
+        raise ValueError(f"Invalid float for {name}={raw_value!r}.") from exc
 
 
 def _parse_source_paths(raw_value: str) -> tuple[Path, ...]:
@@ -227,4 +223,3 @@ class RagConfig:
             timeout_seconds=timeout,
             max_retries=retries,
         )
-    

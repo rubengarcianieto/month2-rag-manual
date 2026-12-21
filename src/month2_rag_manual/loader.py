@@ -42,9 +42,7 @@ def read_document(path: Path, label: str, origin: Origin) -> SourceDocument | No
         return None
     if not text.strip():
         return None
-    return SourceDocument(
-        path=label, origin=origin, text=text, sha256=hash_text(text)
-    )
+    return SourceDocument(path=label, origin=origin, text=text, sha256=hash_text(text))
 
 
 def load_root(root: Path, origin: Origin) -> list[SourceDocument]:
