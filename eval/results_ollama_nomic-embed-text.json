@@ -1,0 +1,19 @@
+{
+  "provider": "ollama",
+  "model": "nomic-embed-text",
+  "chunk_size": 800,
+  "top_k_max": 5,
+  "total_cases": 7,
+  "retrieval_cases": 2,
+  "abstain_cases": 5,
+  "index_seconds": 0.01,
+  "mean_query_seconds": 0.5076,
+  "mrr": 1.0,
+  "map": 1.667,
+  "recall@5": 1.0,
+  "precision@5": 0.4,
+  "ndcg@5": 1.5,
+  "hit@1": 1.0,
+  "hit@3": 1.0,
+  "hit@5": 1.0
+}

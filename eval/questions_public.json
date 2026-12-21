@@ -1,0 +1,30 @@
+[
+  {
+    "question": "What mechanism determines which component takes the next turn in the workflow?",
+    "expected_sources": ["hemantsingh443/blackboard-core/README.md"]
+  },
+  {
+    "question": "Where is shared intermediate progress kept so participants can coordinate?",
+    "expected_sources": ["hemantsingh443/blackboard-core/README.md"]
+  },
+  {
+    "question": "What is the capital of France?",
+    "expected_sources": []
+  },
+  {
+    "question": "Who won the 2022 FIFA World Cup?",
+    "expected_sources": []
+  },
+  {
+    "question": "How do you bake sourdough bread from scratch?",
+    "expected_sources": []
+  },
+  {
+    "question": "What is the boiling point of water at sea level in Celsius?",
+    "expected_sources": []
+  },
+  {
+    "question": "Which programming language is used to build iOS apps natively with SwiftUI?",
+    "expected_sources": []
+  }
+]
