@@ -132,9 +132,8 @@ def test_manifest_fingerprint_detects_provider_and_model_changes() -> None:
         ollama_embed_model="mxbai-embed-large",
     )
     different_provider = RagConfig(
-        embedding_provider="voyage",
-        voyage_api_key="test-key",
-        voyage_embed_model="voyage-3-lite",
+        embedding_provider="sentence_transformers",
+        sentence_transformers_model="BAAI/bge-small-en-v1.5",
     )
 
     assert manifest.fingerprint() != make_fingerprint(different_model, [document])

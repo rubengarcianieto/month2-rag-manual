@@ -1,7 +1,8 @@
-"""Embedding providers: shared async contract and the Ollama implementation."""
+"""Embedding providers: shared async contract, Ollama, and Sentence Transformers."""
 
+import asyncio
 from types import TracebackType
-from typing import Protocol, Self
+from typing import Any, Protocol, Self
 
 import httpx
 import numpy as np
@@ -40,7 +41,7 @@ class OllamaEmbedder:
     ) -> None:
         """Create the HTTP client; the transport is injectable for tests."""
         self._client = httpx.AsyncClient(
-            base_url=config.ollama_base_url,
+            base_url=config.ollama_base_url.rstrip("/"),
             timeout=httpx.Timeout(config.timeout_seconds),
             transport=transport,
         )
@@ -69,8 +70,11 @@ class OllamaEmbedder:
         await self._client.aclose()
 
     async def _embed_batch(self, inputs: list[str]) -> np.ndarray:
-        """Send one request and validate the response shape."""
-        payload = {"model": self._model, "input": inputs}
+        """Send one batch to Ollama's /api/embed endpoint and validate vectors."""
+        payload: dict[str, object] = {
+            "model": self._model,
+            "input": inputs,
+        }
         try:
             response = await self._client.post(OLLAMA_EMBED_PATH, json=payload)
             response.raise_for_status()
@@ -83,6 +87,7 @@ class OllamaEmbedder:
         embeddings = data.get("embeddings") if isinstance(data, dict) else None
         if not isinstance(embeddings, list) or len(embeddings) != len(inputs):
             raise EmbeddingError("Ollama returned an unexpected number of vectors.")
+
         try:
             vectors = np.asarray(embeddings, dtype=np.float32)
         except ValueError as exc:
@@ -92,24 +97,100 @@ class OllamaEmbedder:
         return vectors
 
     async def embed_documents(self, texts: list[str]) -> np.ndarray:
-        """Embed texts in sequential batches; return a (n, dim) matrix."""
+        """Embed documents in sequential batches."""
         if not texts:
             raise ValueError("texts must not be empty.")
+        prefixed = [f"{self._doc_prefix}{text}" for text in texts]
         parts: list[np.ndarray] = []
-        for start in range(0, len(texts), BATCH_SIZE):
-            batch = texts[start : start + BATCH_SIZE]
-            prefixed = [self._doc_prefix + text for text in batch]
-            parts.append(await self._embed_batch(prefixed))
+        for start in range(0, len(prefixed), BATCH_SIZE):
+            batch = prefixed[start : start + BATCH_SIZE]
+            parts.append(await self._embed_batch(batch))
         return np.vstack(parts)
 
     async def embed_query(self, text: str) -> np.ndarray:
-        """Embed one query; return a (dim,) vector."""
-        vectors = await self._embed_batch([self._query_prefix + text])
+        """Embed one query; return a (dim,) float32 vector."""
+        vectors = await self._embed_batch([f"{self._query_prefix}{text}"])
         return vectors[0]
 
 
-def create_embedder(config: RagConfig) -> OllamaEmbedder:
+class SentenceTransformersEmbedder:
+    """Local embedder backed by sentence-transformers."""
+
+    def __init__(self, config: RagConfig) -> None:
+        """Store model configuration; the model loads lazily on first use."""
+        self._model_name = config.sentence_transformers_model
+        self._model: Any = None
+
+    def _get_model(self) -> Any:
+        """Load and cache the SentenceTransformer model on demand."""
+        if self._model is None:
+            try:
+                from sentence_transformers import SentenceTransformer
+            except ImportError as exc:
+                raise EmbeddingError(
+                    "sentence-transformers is not installed. "
+                    "Run: uv add sentence-transformers"
+                ) from exc
+            try:
+                self._model = SentenceTransformer(self._model_name)
+            except Exception as exc:
+                raise EmbeddingError(
+                    "sentence-transformers is not installed. "
+                    "Run: uv add sentence-transformers"
+                ) from exc
+        return self._model
+
+    async def __aenter__(self) -> Self:
+        """Enter the async context and return self."""
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Clean up resources on exit."""
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        """Release cached model reference."""
+        self._model = None
+
+    def _encode_sync(self, texts: list[str]) -> np.ndarray:
+        """Run synchronous encoding in a worker thread."""
+        model = self._get_model()
+        try:
+            vectors = model.encode(
+                texts,
+                batch_size=BATCH_SIZE,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
+        except Exception as exc:
+            raise EmbeddingError(f"SentenceTransformer encoding failed: {exc}") from exc
+
+        array = np.asarray(vectors, dtype=np.float32)
+        if array.ndim != 2 or array.shape[0] != len(texts):
+            raise EmbeddingError("SentenceTransformer returned malformed vectors.")
+        return array
+
+    async def embed_documents(self, texts: list[str]) -> np.ndarray:
+        """Embed documents locally without blocking the event loop."""
+        if not texts:
+            raise ValueError("texts must not be empty.")
+        return await asyncio.to_thread(self._encode_sync, texts)
+
+    async def embed_query(self, text: str) -> np.ndarray:
+        """Embed one query locally; return a (dim,) float32 vector."""
+        vectors = await asyncio.to_thread(self._encode_sync, [text])
+        return vectors[0]
+
+
+def create_embedder(config: RagConfig) -> Embedder:
     """Return the embedder selected by config.embedding_provider."""
     if config.embedding_provider == "ollama":
         return OllamaEmbedder(config)
+    if config.embedding_provider == "sentence_transformers":
+        return SentenceTransformersEmbedder(config)
     raise ValueError(f"Unsupported embedding provider: {config.embedding_provider}")

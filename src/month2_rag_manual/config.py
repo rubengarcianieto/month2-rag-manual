@@ -7,7 +7,7 @@ from typing import Literal, get_args
 
 from dotenv import load_dotenv
 
-EmbeddingProvider = Literal["ollama", "voyage"]
+EmbeddingProvider = Literal["ollama", "sentence_transformers"]
 ChatProvider = Literal["ollama", "anthropic"]
 
 VALID_EMBEDDING_PROVIDERS: tuple[EmbeddingProvider, ...] = get_args(EmbeddingProvider)
@@ -24,10 +24,10 @@ DEFAULT_TOP_K = 5
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 DEFAULT_OLLAMA_EMBED_MODEL = "nomic-embed-text"
 DEFAULT_OLLAMA_CHAT_MODEL = "llama3.1:8b"
+DEFAULT_OLLAMA_NUM_CTX = 4096
 
-# Voyage AI defaults (cloud embeddings comparison)
-DEFAULT_VOYAGE_BASE_URL = "https://api.voyageai.com/v1"
-DEFAULT_VOYAGE_EMBED_MODEL = "voyage-3-lite"
+# Sentence Transformers defaults (local embeddings comparison)
+DEFAULT_ST_MODEL = "BAAI/bge-small-en-v1.5"
 
 # Anthropic defaults (cloud generation comparison)
 DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com"
@@ -97,11 +97,10 @@ class RagConfig:
     ollama_base_url: str = DEFAULT_OLLAMA_BASE_URL
     ollama_embed_model: str = DEFAULT_OLLAMA_EMBED_MODEL
     ollama_chat_model: str = DEFAULT_OLLAMA_CHAT_MODEL
+    ollama_num_ctx: int = DEFAULT_OLLAMA_NUM_CTX
 
-    # Voyage AI settings
-    voyage_api_key: str = field(default="", repr=False)
-    voyage_base_url: str = DEFAULT_VOYAGE_BASE_URL
-    voyage_embed_model: str = DEFAULT_VOYAGE_EMBED_MODEL
+    # Sentence Transformers settings
+    sentence_transformers_model: str = DEFAULT_ST_MODEL
 
     # Anthropic settings
     anthropic_api_key: str = field(default="", repr=False)
@@ -119,8 +118,9 @@ class RagConfig:
             f"RagConfig(embedding_provider={self.embedding_provider!r}, "
             f"chat_provider={self.chat_provider!r}, "
             f"ollama_embed_model={self.ollama_embed_model!r}, "
-            f"voyage_embed_model={self.voyage_embed_model!r}, "
+            f"sentence_transformers_model={self.sentence_transformers_model!r}, "
             f"ollama_chat_model={self.ollama_chat_model!r}, "
+            f"ollama_num_ctx={self.ollama_num_ctx!r}, "
             f"anthropic_model={self.anthropic_model!r}, "
             f"chunk_size={self.chunk_size!r}, "
             f"chunk_overlap={self.chunk_overlap!r}, "
@@ -128,12 +128,6 @@ class RagConfig:
             f"timeout_seconds={self.timeout_seconds!r}, "
             f"max_retries={self.max_retries!r})"
         )
-
-    def require_voyage_api_key(self) -> str:
-        """Return VOYAGE_API_KEY or raise ValueError when Voyage is selected."""
-        if not self.voyage_api_key:
-            raise ValueError("VOYAGE_API_KEY is missing from environment.")
-        return self.voyage_api_key
 
     def require_anthropic_api_key(self) -> str:
         """Return ANTHROPIC_API_KEY or raise ValueError when Anthropic is selected."""
@@ -143,8 +137,8 @@ class RagConfig:
 
     def active_embed_model(self) -> str:
         """Return the active embedding model name for index namespacing."""
-        if self.embedding_provider == "voyage":
-            return self.voyage_embed_model
+        if self.embedding_provider == "sentence_transformers":
+            return self.sentence_transformers_model
         return self.ollama_embed_model
 
     def index_subdir(self) -> Path:
@@ -179,6 +173,7 @@ class RagConfig:
         chunk_size = _read_int_env("RAG_CHUNK_SIZE", DEFAULT_CHUNK_SIZE)
         chunk_overlap = _read_int_env("RAG_CHUNK_OVERLAP", DEFAULT_CHUNK_OVERLAP)
         top_k = _read_int_env("RAG_TOP_K", DEFAULT_TOP_K)
+        ollama_num_ctx = _read_int_env("OLLAMA_NUM_CTX", DEFAULT_OLLAMA_NUM_CTX)
         timeout = _read_float_env("RAG_TIMEOUT_SECONDS", DEFAULT_TIMEOUT_SECONDS)
         retries = _read_int_env("RAG_MAX_RETRIES", DEFAULT_MAX_RETRIES)
 
@@ -188,6 +183,8 @@ class RagConfig:
             raise ValueError("RAG_CHUNK_OVERLAP must be >= 0 and < RAG_CHUNK_SIZE.")
         if top_k <= 0:
             raise ValueError("RAG_TOP_K must be greater than 0.")
+        if ollama_num_ctx <= 0:
+            raise ValueError("OLLAMA_NUM_CTX must be greater than 0.")
         if timeout <= 0:
             raise ValueError("RAG_TIMEOUT_SECONDS must be greater than 0.")
         if retries < 0:
@@ -207,11 +204,8 @@ class RagConfig:
                 "OLLAMA_EMBED_MODEL", DEFAULT_OLLAMA_EMBED_MODEL
             ),
             ollama_chat_model=_read_env("OLLAMA_CHAT_MODEL", DEFAULT_OLLAMA_CHAT_MODEL),
-            voyage_api_key=_read_env("VOYAGE_API_KEY", ""),
-            voyage_base_url=_read_env("VOYAGE_BASE_URL", DEFAULT_VOYAGE_BASE_URL),
-            voyage_embed_model=_read_env(
-                "VOYAGE_EMBED_MODEL", DEFAULT_VOYAGE_EMBED_MODEL
-            ),
+            ollama_num_ctx=ollama_num_ctx,
+            sentence_transformers_model=_read_env("RAG_ST_MODEL", DEFAULT_ST_MODEL),
             anthropic_api_key=_read_env("ANTHROPIC_API_KEY", ""),
             anthropic_base_url=_read_env(
                 "ANTHROPIC_BASE_URL", DEFAULT_ANTHROPIC_BASE_URL
