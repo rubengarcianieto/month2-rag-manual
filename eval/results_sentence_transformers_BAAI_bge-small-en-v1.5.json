@@ -1,0 +1,19 @@
+{
+  "provider": "sentence_transformers",
+  "model": "BAAI/bge-small-en-v1.5",
+  "chunk_size": 800,
+  "top_k_max": 5,
+  "total_cases": 7,
+  "retrieval_cases": 2,
+  "abstain_cases": 5,
+  "index_seconds": 0.01,
+  "mean_query_seconds": 1.0236,
+  "mrr": 1.0,
+  "map": 1.0,
+  "recall@5": 1.0,
+  "precision@5": 0.4,
+  "ndcg@5": 1.0,
+  "hit@1": 1.0,
+  "hit@3": 1.0,
+  "hit@5": 1.0
+}
