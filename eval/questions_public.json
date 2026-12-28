@@ -1,30 +1,86 @@
 [
   {
-    "question": "What mechanism determines which component takes the next turn in the workflow?",
-    "expected_sources": ["hemantsingh443/blackboard-core/README.md"]
+    "question": "Which container runtime check is advised before running the sales analysis script?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/coding_agent.py"]
   },
   {
-    "question": "Where is shared intermediate progress kept so participants can coordinate?",
-    "expected_sources": ["hemantsingh443/blackboard-core/README.md"]
+    "question": "Which Python libraries are permitted inside the sandboxed execution component for data analysis?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/coding_agent.py"]
   },
   {
-    "question": "What is the capital of France?",
+    "question": "Which search API credentials are checked to warn the user before scraping competitor data?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/competitor_analysis.py"]
+  },
+  {
+    "question": "How many gathered research artifacts are capped when assembling the comparison prompt?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/competitor_analysis.py"]
+  },
+  {
+    "question": "Which hosted model identifier is configured for the Gemini-backed research workflow?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/research_assistant.py"]
+  },
+  {
+    "question": "What numeric threshold on average evaluation scores determines whether a draft passes review?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/research_assistant.py"]
+  },
+  {
+    "question": "What fallback mechanism handles candidates whose screening outcome requires human judgment?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/resume_screener.py"]
+  },
+  {
+    "question": "How much of the extracted candidate text is truncated before sending the scoring prompt?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/resume_screener.py"]
+  },
+  {
+    "question": "Which components in the demo IDE are gated behind manual confirmation before running?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/config.py"]
+  },
+  {
+    "question": "Which gateway provider and free-tier model are set as defaults in the demo configuration?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/config.py"]
+  },
+  {
+    "question": "How does the interactive IDE persist file revisions when a path is overwritten?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/main.py"]
+  },
+  {
+    "question": "What automatic recovery step is attempted if a quick shell command exits with an error?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/main.py"]
+  },
+  {
+    "question": "How does the code-generation worker handle markdown triple-backtick wrappers in model output?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/coder.py"]
+  },
+  {
+    "question": "What prior artifact type does the code-generation worker scan to build project context?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/coder.py"]
+  },
+  {
+    "question": "What happens to a running subprocess if its execution exceeds the configured time limit?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/executor.py"]
+  },
+  {
+    "question": "Which destructive shell patterns are explicitly rejected before spawning a process?",
+    "expected_sources": ["hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/executor.py"]
+  },
+  {
+    "question": "Does coding_agent.py upload generated matplotlib charts to an S3 bucket automatically?",
     "expected_sources": []
   },
   {
-    "question": "Who won the 2022 FIFA World Cup?",
+    "question": "Does competitor_analysis.py rotate residential proxy IPs when scraping pricing pages?",
     "expected_sources": []
   },
   {
-    "question": "How do you bake sourdough bread from scratch?",
+    "question": "Does resume_screener.py redact phone numbers and emails using PII regex rules before prompting?",
     "expected_sources": []
   },
   {
-    "question": "What is the boiling point of water at sea level in Celsius?",
+    "question": "Does blackboard_code/main.py support collaborative multi-user editing over WebSockets?",
     "expected_sources": []
   },
   {
-    "question": "Which programming language is used to build iOS apps natively with SwiftUI?",
+    "question": "Does ExecutorWorker run commands inside a gVisor microVM by default?",
     "expected_sources": []
   }
 ]

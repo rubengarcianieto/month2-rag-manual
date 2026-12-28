@@ -1,22 +1,47 @@
 """Measure retrieval quality on the public question set."""
 
+import argparse
 import asyncio
 import json
 import time
+from datetime import UTC, datetime
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from month2_rag_manual.config import RagConfig
 from month2_rag_manual.embedder import create_embedder
 from month2_rag_manual.evaluation import EvalCase, summarize_results
-from month2_rag_manual.pipeline import load_or_build_index
+from month2_rag_manual.pipeline import build_index, load_or_build_index
 from month2_rag_manual.retriever import retrieve
 
 QUESTIONS_FILE = Path("eval/questions_public.json")
 KS = (1, 3, 5)
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse CLI arguments for the retrieval benchmark."""
+    parser = argparse.ArgumentParser(description="Evaluate retrieval benchmark.")
+    parser.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="Force rebuilding the index and measure index_seconds.",
+    )
+    return parser.parse_args()
+
+
+def get_st_version(provider: str) -> str | None:
+    """Return installed sentence-transformers version when using that provider."""
+    if provider != "sentence_transformers":
+        return None
+    try:
+        return version("sentence-transformers")
+    except PackageNotFoundError:
+        return None
+
+
 async def main() -> None:
     """Run the evaluation set, aggregate metrics, and save the JSON summary."""
+    args = parse_args()
     config = RagConfig.from_env()
     raw = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
 
@@ -28,9 +53,15 @@ async def main() -> None:
     latencies: list[float] = []
 
     async with create_embedder(config) as embedder:
-        started = time.perf_counter()
-        store = await load_or_build_index(config, embedder)
-        index_seconds = time.perf_counter() - started
+        index_seconds: float | None = None
+        if args.rebuild:
+            started = time.perf_counter()
+            store = await build_index(config, embedder)
+            index_seconds = round(time.perf_counter() - started, 2)
+        else:
+            store = await load_or_build_index(config, embedder)
+
+        await embedder.embed_query("warm-up")
 
         for question, _expected in cases_inputs:
             begin = time.perf_counter()
@@ -51,16 +82,26 @@ async def main() -> None:
     report = summarize_results(eval_cases, k=report_k)
 
     mean_query_seconds = round(sum(latencies) / len(latencies), 4) if latencies else 0.0
+    num_chunks: int | None = None
+    if hasattr(store, "_chunks"):
+        num_chunks = len(store._chunks)
+    elif hasattr(store, "_index") and hasattr(store._index, "ntotal"):
+        num_chunks = int(store._index.ntotal)
 
     summary: dict[str, object] = {
+        "timestamp_utc": datetime.now(UTC).isoformat(),
         "provider": config.embedding_provider,
         "model": config.active_embed_model(),
+        "sentence_transformers_version": get_st_version(config.embedding_provider),
         "chunk_size": config.chunk_size,
+        "chunk_overlap": config.chunk_overlap,
+        "num_chunks": num_chunks,
+        "top_k": report_k,
         "top_k_max": report_k,
         "total_cases": report.total_cases,
         "retrieval_cases": report.retrieval_cases,
         "abstain_cases": report.abstain_cases,
-        "index_seconds": round(index_seconds, 2),
+        "index_seconds": index_seconds,
         "mean_query_seconds": mean_query_seconds,
         "mrr": round(report.mrr, 3),
         "map": round(report.map_score, 3),
