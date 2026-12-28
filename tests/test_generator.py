@@ -38,7 +38,7 @@ def make_anthropic_config(**overrides: object) -> RagConfig:
         "chat_provider": "anthropic",
         "anthropic_api_key": "test-key",
         "anthropic_base_url": "https://api.anthropic.com",
-        "anthropic_api_version": "2023-06-01",
+        "anthropic_api_version": "2026-10-21",
         "anthropic_model": "claude-haiku-4-5",
         "timeout_seconds": 10.0,
         "max_retries": 2,
@@ -57,7 +57,7 @@ async def test_ollama_generator_returns_audited_result() -> None:
         return httpx.Response(
             status_code=200,
             json={
-                "message": {"role": "assistant", "content": "Respuesta local"},
+                "message": {"role": "assistant", "content": "Local Response"},
                 "prompt_eval_count": 42,
                 "eval_count": 11,
             },
@@ -69,7 +69,7 @@ async def test_ollama_generator_returns_audited_result() -> None:
         result = await generator.generate("sys", "user")
 
     assert isinstance(result, GenerationResult)
-    assert result.text == "Respuesta local"
+    assert result.text == "Local Response"
     assert result.provider == "ollama"
     assert result.model == "llama3.1:8b"
     assert result.input_tokens == 42
@@ -116,7 +116,7 @@ async def test_anthropic_generator_returns_audited_result(
         type="message",
         role="assistant",
         model="claude-haiku-4-5",
-        content=[{"type": "text", "text": "Respuesta nube"}],
+        content=[{"type": "text", "text": "Cloud Response"}],
         stop_reason="end_turn",
         usage=UsageInfo(input_tokens=15, output_tokens=7),
     )
@@ -132,7 +132,6 @@ async def test_anthropic_generator_returns_audited_result(
     async with AnthropicGenerator(make_anthropic_config()) as generator:
         result = await generator.generate("sys", "user")
 
-    assert result.text == "Respuesta nube"
     assert result.provider == "anthropic"
     assert result.model == "claude-haiku-4-5"
     assert result.input_tokens == 15

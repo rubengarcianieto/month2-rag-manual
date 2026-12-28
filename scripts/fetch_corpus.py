@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import sys
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -62,7 +61,7 @@ def compute_sha256(file_path: Path) -> str:
     return digest.hexdigest()
 
 
-def download_file(url: str, destination: Path, timeout: float = 30.0) -> bytes:
+def download_file(url: str, timeout: float = 30.0) -> bytes:
     """Download content from a URL and return the raw bytes."""
     request = urllib.request.Request(
         url,
@@ -120,8 +119,8 @@ def fetch_corpus(
             continue
 
         try:
-            content = download_file(target.raw_url, dest, timeout=timeout)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            content = download_file(target.raw_url, timeout=timeout)
+        except OSError as exc:
             print(f"[SKIP] Failed to download {target.raw_url}: {exc}", file=sys.stderr)
             continue
 
@@ -174,6 +173,16 @@ def main(argv: list[str] | None = None) -> int:
         timeout=args.timeout,
     )
     print(f"Done. Newly downloaded files: {downloaded}/{len(TARGETS)}")
+
+    missing = [
+        target
+        for target in TARGETS
+        if not (args.raw_dir / target.local_relpath).is_file()
+    ]
+    if missing:
+        print(f"Missing {len(missing)} file(s).", file=sys.stderr)
+        return 1
+
     return 0
 
 

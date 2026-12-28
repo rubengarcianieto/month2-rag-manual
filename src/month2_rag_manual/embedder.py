@@ -122,22 +122,21 @@ class SentenceTransformersEmbedder:
         self._model: Any = None
 
     def _get_model(self) -> Any:
-        """Load and cache the SentenceTransformer model on demand."""
-        if self._model is None:
-            try:
-                from sentence_transformers import SentenceTransformer
-            except ImportError as exc:
-                raise EmbeddingError(
-                    "sentence-transformers is not installed. "
-                    "Run: uv add sentence-transformers"
-                ) from exc
-            try:
-                self._model = SentenceTransformer(self._model_name)
-            except Exception as exc:
-                raise EmbeddingError(
-                    "sentence-transformers is not installed. "
-                    "Run: uv add sentence-transformers"
-                ) from exc
+        if self._model is not None:
+            return self._model
+
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError as exc:
+            raise EmbeddingError("sentence-transformers is not installed.") from exc
+
+        try:
+            self._model = SentenceTransformer(self._model_name)
+        except Exception as exc:
+            raise EmbeddingError(
+                f"Could not load model {self._model_name!r}: {exc}"
+            ) from exc
+
         return self._model
 
     async def __aenter__(self) -> Self:
@@ -187,7 +186,9 @@ class SentenceTransformersEmbedder:
         return vectors[0]
 
 
-def create_embedder(config: RagConfig) -> Embedder:
+def create_embedder(
+    config: RagConfig,
+) -> OllamaEmbedder | SentenceTransformersEmbedder:
     """Return the embedder selected by config.embedding_provider."""
     if config.embedding_provider == "ollama":
         return OllamaEmbedder(config)

@@ -16,6 +16,19 @@ def hash_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def deduplicate_documents(documents: list[SourceDocument]) -> list[SourceDocument]:
+    """Remove exact duplicate documents keeping the first occurrence."""
+    seen: set[str] = set()
+    unique: list[SourceDocument] = []
+    for doc in documents:
+        digest = doc.sha256 or hash_text(doc.text)
+        if digest in seen:
+            continue
+        seen.add(digest)
+        unique.append(doc)
+    return unique
+
+
 def discover_files(root: Path) -> list[Path]:
     """Return supported, non-hidden files under root (or root itself), sorted."""
     base = root.parent if root.is_file() else root

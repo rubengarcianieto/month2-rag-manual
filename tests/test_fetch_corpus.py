@@ -57,8 +57,7 @@ def test_download_file_returns_bytes(monkeypatch: pytest.MonkeyPatch) -> None:
         return io.BytesIO(b"fake content")
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
-    result = fetch_corpus.download_file("https://example.com", Path("x"), timeout=5.0)
-
+    result = fetch_corpus.download_file("https://example.com", timeout=5.0)
     assert result == b"fake content"
     assert calls["timeout"] == 5.0
     request = calls["request"]

@@ -31,7 +31,7 @@ DEFAULT_ST_MODEL = "BAAI/bge-small-en-v1.5"
 
 # Anthropic defaults (cloud generation comparison)
 DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com"
-DEFAULT_ANTHROPIC_API_VERSION = "2023-06-01"
+DEFAULT_ANTHROPIC_API_VERSION = "2026-10-21"
 DEFAULT_ANTHROPIC_MODEL = "claude-haiku-4-5"
 
 # HTTP defaults
@@ -107,6 +107,7 @@ class RagConfig:
     anthropic_base_url: str = DEFAULT_ANTHROPIC_BASE_URL
     anthropic_api_version: str = DEFAULT_ANTHROPIC_API_VERSION
     anthropic_model: str = DEFAULT_ANTHROPIC_MODEL
+    allow_private_cloud: bool = False
 
     # Client reliability settings
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
@@ -190,6 +191,10 @@ class RagConfig:
         if retries < 0:
             raise ValueError("RAG_MAX_RETRIES must be >= 0.")
 
+        allow_private_cloud = _read_env(
+            "RAG_ALLOW_PRIVATE_CLOUD", ""
+        ).strip().lower() in {"1", "true", "yes", "on"}
+
         return cls(
             raw_dir=raw_dir,
             index_dir=index_dir,
@@ -214,6 +219,7 @@ class RagConfig:
                 "ANTHROPIC_API_VERSION", DEFAULT_ANTHROPIC_API_VERSION
             ),
             anthropic_model=_read_env("ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL),
+            allow_private_cloud=allow_private_cloud,
             timeout_seconds=timeout,
             max_retries=retries,
         )
