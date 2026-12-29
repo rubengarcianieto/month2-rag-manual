@@ -35,5 +35,5 @@ logs/
 # Claude Code
 CLAUDE.md
 CLAUDE.local.md
-.claude/
+.claude/*
 !.claude/settings.json

@@ -61,6 +61,10 @@ def _read_float_env(name: str, default: float) -> float:
     except ValueError as exc:
         raise ValueError(f"Invalid float for {name}={raw_value!r}.") from exc
 
+def _read_bool_env(name: str, default: bool) -> bool:
+    """Parse a boolean environment variable."""
+    raw_value = _read_env(name, str(default)).strip().lower()
+    return raw_value in {"1", "true", "yes", "on"}
 
 def _parse_source_paths(raw_value: str) -> tuple[Path, ...]:
     """Parse comma- or path-separator-delimited local paths into a tuple."""
@@ -101,6 +105,7 @@ class RagConfig:
 
     # Sentence Transformers settings
     sentence_transformers_model: str = DEFAULT_ST_MODEL
+    st_query_instruction: bool = False
 
     # Anthropic settings
     anthropic_api_key: str = field(default="", repr=False)
@@ -211,6 +216,7 @@ class RagConfig:
             ollama_chat_model=_read_env("OLLAMA_CHAT_MODEL", DEFAULT_OLLAMA_CHAT_MODEL),
             ollama_num_ctx=ollama_num_ctx,
             sentence_transformers_model=_read_env("RAG_ST_MODEL", DEFAULT_ST_MODEL),
+            st_query_instruction=_read_bool_env("RAG_ST_QUERY_INSTRUCTION", False),
             anthropic_api_key=_read_env("ANTHROPIC_API_KEY", ""),
             anthropic_base_url=_read_env(
                 "ANTHROPIC_BASE_URL", DEFAULT_ANTHROPIC_BASE_URL

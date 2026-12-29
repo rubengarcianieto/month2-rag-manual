@@ -167,3 +167,15 @@ def test_parse_args_defaults() -> None:
     assert args.raw_dir == Path("data/raw")
     assert args.overwrite is False
     assert args.timeout == 30.0
+
+def test_main_returns_one_when_files_are_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed download makes the script exit with code 1."""
+
+    def broken_download(*args: object, **kwargs: object) -> bytes:
+        raise urllib.error.URLError("no network")
+
+    monkeypatch.setattr(fetch_corpus, "download_file", broken_download)
+
+    assert fetch_corpus.main(["--raw-dir", str(tmp_path)]) == 1

@@ -2,11 +2,12 @@
 
 import argparse
 import asyncio
+import sys
 
 from month2_rag_manual.config import RagConfig
 from month2_rag_manual.embedder import create_embedder
 from month2_rag_manual.generator import create_generator
-from month2_rag_manual.pipeline import answer_question, build_index, load_or_build_index
+from month2_rag_manual.pipeline import PrivacyPolicyError, answer_question, build_index, load_or_build_index
 from month2_rag_manual.retriever import retrieve
 
 
@@ -81,7 +82,11 @@ async def _run(args: argparse.Namespace) -> None:
 def main() -> None:
     """CLI entrypoint."""
     args = _parse_args()
-    asyncio.run(_run(args))
+    try:
+        asyncio.run(_run(args))
+    except PrivacyPolicyError as exc:
+        print(f"Privacy policy error: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
 
 
 if __name__ == "__main__":

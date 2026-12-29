@@ -93,6 +93,7 @@ async def main() -> None:
         "provider": config.embedding_provider,
         "model": config.active_embed_model(),
         "sentence_transformers_version": get_st_version(config.embedding_provider),
+        "query_instruction": config.st_query_instruction,
         "chunk_size": config.chunk_size,
         "chunk_overlap": config.chunk_overlap,
         "num_chunks": num_chunks,
@@ -116,7 +117,8 @@ async def main() -> None:
 
     output_dir = Path("eval")
     output_dir.mkdir(parents=True, exist_ok=True)
-    output = output_dir / f"results_{config.index_subdir().name}.json"
+    suffix = "_instr" if config.st_query_instruction else ""
+    output = output_dir / f"results_{config.index_subdir().name}{suffix}.json"
 
     print(json.dumps(summary, indent=2))
     output.write_text(json.dumps(summary, indent=2), encoding="utf-8")

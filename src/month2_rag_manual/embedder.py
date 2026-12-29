@@ -13,6 +13,7 @@ OLLAMA_EMBED_PATH = "/api/embed"
 DOCUMENT_PREFIX = "search_document: "
 QUERY_PREFIX = "search_query: "
 BATCH_SIZE = 32
+BGE_QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 
 
 class EmbeddingError(Exception):
@@ -120,6 +121,8 @@ class SentenceTransformersEmbedder:
         """Store model configuration; the model loads lazily on first use."""
         self._model_name = config.sentence_transformers_model
         self._model: Any = None
+        use_instruction = config.st_query_instruction
+        self._query_prefix = BGE_QUERY_INSTRUCTION if use_instruction else ""
 
     def _get_model(self) -> Any:
         if self._model is not None:
@@ -182,7 +185,9 @@ class SentenceTransformersEmbedder:
 
     async def embed_query(self, text: str) -> np.ndarray:
         """Embed one query locally; return a (dim,) float32 vector."""
-        vectors = await asyncio.to_thread(self._encode_sync, [text])
+        vectors = await asyncio.to_thread(
+            self._encode_sync, [self._query_prefix + text]
+        )
         return vectors[0]
 
 

@@ -174,11 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Done. Newly downloaded files: {downloaded}/{len(TARGETS)}")
 
-    missing = [
-        target
-        for target in TARGETS
-        if not (args.raw_dir / target.local_relpath).is_file()
-    ]
+    missing = [t for t in TARGETS if not (args.raw_dir / t.local_relpath).is_file()]
     if missing:
         print(f"Missing {len(missing)} file(s).", file=sys.stderr)
         return 1

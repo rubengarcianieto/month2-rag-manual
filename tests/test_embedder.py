@@ -1,16 +1,39 @@
-"""Unit tests for OllamaEmbedder using httpx.MockTransport."""
+"""Unit tests for OllamaEmbedder and SentenceTransformersEmbedder."""
 
 import json
 from collections.abc import Callable
+from typing import Any
 
 import httpx
 import numpy as np
 import pytest
 
 from month2_rag_manual.config import RagConfig
-from month2_rag_manual.embedder import BATCH_SIZE, EmbeddingError, OllamaEmbedder
+from month2_rag_manual.embedder import (
+    BATCH_SIZE,
+    BGE_QUERY_INSTRUCTION,
+    EmbeddingError,
+    OllamaEmbedder,
+    SentenceTransformersEmbedder,
+    create_embedder,
+)
 
 Handler = Callable[[httpx.Request], httpx.Response]
+
+
+class FakeModel:
+    """Stand-in for SentenceTransformer that returns fixed vectors."""
+
+    def __init__(self, result: Any) -> None:
+        self.result = result
+        self.seen_texts: list[list[str]] = []
+
+    def encode(self, texts: list[str], **kwargs: Any) -> Any:
+        """Record received texts and return the preset result or raise it."""
+        self.seen_texts.append(list(texts))
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
 
 
 def make_embedder(handler: Handler) -> OllamaEmbedder:
@@ -103,3 +126,55 @@ async def test_empty_texts_raise_value_error() -> None:
     async with make_embedder(vectors_response) as embedder:
         with pytest.raises(ValueError, match="must not be empty"):
             await embedder.embed_documents([])
+
+
+async def test_st_embed_query_returns_3d_vector() -> None:
+    """SentenceTransformersEmbedder returns a (3,) vector for queries."""
+    fake_model = FakeModel(np.array([[0.1, 0.2, 0.3]], dtype=np.float32))
+    embedder = SentenceTransformersEmbedder(RagConfig())
+    embedder._model = fake_model
+
+    vector = await embedder.embed_query("hello")
+
+    assert vector.shape == (3,)
+    assert fake_model.seen_texts == [["hello"]]
+
+
+async def test_st_embed_query_applies_bge_instruction() -> None:
+    """When st_query_instruction is True, the query starts with BGE_QUERY_INSTRUCTION."""
+    fake_model = FakeModel(np.array([[0.1, 0.2, 0.3]], dtype=np.float32))
+    config = RagConfig(st_query_instruction=True)
+    embedder = SentenceTransformersEmbedder(config)
+    embedder._model = fake_model
+
+    vector = await embedder.embed_query("what is RAG?")
+
+    assert vector.shape == (3,)
+    assert len(fake_model.seen_texts) == 1
+    assert len(fake_model.seen_texts[0]) == 1
+    assert fake_model.seen_texts[0][0].startswith(BGE_QUERY_INSTRUCTION)
+
+
+async def test_st_model_error_raises_embedding_error() -> None:
+    """Exceptions raised by the model are wrapped in EmbeddingError."""
+    fake_model = FakeModel(RuntimeError("boom"))
+    embedder = SentenceTransformersEmbedder(RagConfig())
+    embedder._model = fake_model
+
+    with pytest.raises(EmbeddingError):
+        await embedder.embed_query("hello")
+
+
+async def test_st_empty_texts_raise_value_error() -> None:
+    """An empty list is rejected with ValueError."""
+    fake_model = FakeModel(np.zeros((0, 3), dtype=np.float32))
+    embedder = SentenceTransformersEmbedder(RagConfig())
+    embedder._model = fake_model
+
+    with pytest.raises(ValueError, match="must not be empty"):
+        await embedder.embed_documents([])
+
+def test_create_embedder_rejects_unknown_provider() -> None:
+    """An unsupported provider is a configuration bug."""
+    with pytest.raises(ValueError, match="Unsupported embedding provider"):
+        create_embedder(RagConfig(embedding_provider="nope"))  # type: ignore[arg-type]

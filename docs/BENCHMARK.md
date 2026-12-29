@@ -141,6 +141,10 @@ RAG_EMBED_PROVIDER=ollama uv run python scripts/evaluate_retrieval.py --rebuild
 RAG_EMBED_PROVIDER=sentence_transformers uv run python scripts/evaluate_retrieval.py --rebuild
 ```
 
+## Scope & Excluded Providers
+
+Voyage AI was originally planned as the cloud embedding baseline alongside local Ollama models, but it was removed from the repository (`config.py`, `embedder.py`, `.env.example`, and tests) and replaced with local `sentence-transformers` (`BAAI/bge-small-en-v1.5`) for comparative evaluation. Restrictive free-tier rate limits (3 RPM / 10K TPM) and retry/throttling friction made repeatable batch indexing impractical without paid tiers, so the benchmark standardizes on local embeddings (`ollama` with `nomic-embed-text` and `sentence-transformers` with `BAAI/bge-small-en-v1.5`) with isolated index namespaces per provider and model.
+
 ## Conclusions & Known Limits
 
 - **`ollama` (`nomic-embed-text`)** is the recommended local default: it indexes 4x faster (`2.11 s` vs. `8.50 s`), matches warm query latency (`6.1 ms` vs. `5.8 ms`), and achieves **100% Recall@5** (`16/16` retrieval cases) after prefixing and deduplication without increasing `chunk_size`.

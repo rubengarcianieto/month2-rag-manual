@@ -1,10 +1,12 @@
 """Index building and question answering."""
 
+from collections.abc import Iterable
+
 from month2_rag_manual.chunker import chunk_documents
 from month2_rag_manual.config import RagConfig
 from month2_rag_manual.embedder import Embedder
 from month2_rag_manual.generator import GenerationResult, Generator
-from month2_rag_manual.loader import deduplicate_documents, load_documents
+from month2_rag_manual.loader import PRIVATE_PREFIX, deduplicate_documents, load_documents
 from month2_rag_manual.retriever import SYSTEM_PROMPT, build_user_prompt, retrieve
 from month2_rag_manual.store import (
     MANIFEST_FILE,
@@ -17,11 +19,15 @@ from month2_rag_manual.store import (
 CLOUD_PROVIDERS = {"anthropic"}
 
 
+class PrivacyPolicyError(Exception):
+    """Raised when private documents would be sent to a cloud provider."""
+
+
 def ensure_cloud_allowed(
     provider: str,
-    doc_paths: list[str],
+    doc_paths: Iterable[str],
     *,
-    allow_private_cloud: bool = False,
+    allow_private_cloud: bool,
 ) -> None:
     """Block sending private/* chunks to cloud providers unless allowed."""
     if provider not in CLOUD_PROVIDERS or allow_private_cloud:
@@ -29,13 +35,13 @@ def ensure_cloud_allowed(
 
     blocked: list[str] = []
     for path in doc_paths:
-        normalized = path.replace("\\", "/").removeprefix("./")
-        if normalized == "private" or normalized.startswith("private/"):
+        if path.startswith(PRIVATE_PREFIX):
             blocked.append(path)
 
     if blocked:
-        raise ValueError(
-            f"Refusing to send private documents to {provider}: {sorted(set(blocked))}"
+        raise PrivacyPolicyError(
+            f"Refusing to send private documents to {provider}: "
+            f"{sorted(set(blocked))}"
         )
 
 
@@ -79,8 +85,8 @@ async def answer_question(
     """Retrieve top_k chunks, build the prompt, and generate an answer."""
     results = await retrieve(question, embedder, store, top_k)
     ensure_cloud_allowed(
-        "anthropic",
-        [item.chunk.doc_path for item in results],
+        generator.provider,
+        [r.chunk.doc_path for r in results],
         allow_private_cloud=config.allow_private_cloud,
     )
     user_prompt = build_user_prompt(question, results)
