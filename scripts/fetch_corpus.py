@@ -46,8 +46,8 @@ TARGETS: tuple[CorpusTarget, ...] = (
     CorpusTarget(
         repo="rishabbahal9/local-RAG-FAISS",
         commit="99a56c569b039a92b314c68093ef3dbb6dd16fa4",
-        remote_path="README.md",
-        local_relpath=Path("local-RAG-FAISS/README.md"),
+        remote_path="Readme.md",
+        local_relpath=Path("local-RAG-FAISS/Readme.md"),
     ),
 )
 
