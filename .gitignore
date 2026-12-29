@@ -38,3 +38,4 @@ CLAUDE.local.md
 .claude/*
 !.claude/settings.json
 eval/grading_key.json
+.claude/
