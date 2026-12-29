@@ -1,0 +1,296 @@
+[
+  {
+    "id": "r001",
+    "question": "Which gateway provider and free-tier model are set as defaults in the demo configuration?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the default gateway provider and free-tier model are set as follows:\n\n* The default gateway provider is not explicitly mentioned in the provided code, but based on the context, it appears to be OpenRouter, as indicated by the `OPENROUTER_API_KEY` and `OPENROUTER_HEADERS` variables.\n* The default free-tier model is set to `\"xiaomi/mimo-v2-flash:free\"`, as specified in the `MODEL` variable.\n\nSource: `hemantsingh443/blackboard-core/examples/demos/blackboard_code/config.py` [path]",
+    "grade": 1
+  },
+  {
+    "id": "r002",
+    "question": "How many gathered research artifacts are capped when assembling the comparison prompt?",
+    "expected_sources": [],
+    "answer": "According to the code in <context>, the number of gathered research artifacts that are capped when assembling the comparison prompt is 5. This is specified in the line `research_text = \"\\n\\n---\\n\\n\".join([ ... for a in research_artifacts[:5] ...])`.",
+    "grade": 1
+  },
+  {
+    "id": "r003",
+    "question": "How does the interactive IDE persist file revisions when a path is overwritten?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r004",
+    "question": "What numeric threshold on average evaluation scores determines whether a draft passes review?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r005",
+    "question": "Does coding_agent.py upload generated matplotlib charts to an S3 bucket automatically?",
+    "expected_sources": [],
+    "answer": "No, the provided code does not upload generated matplotlib charts to an S3 bucket automatically. The code creates a simple bar chart showing sales by product using matplotlib, but it does not include any functionality to upload the chart to an S3 bucket.",
+    "grade": 1
+  },
+  {
+    "id": "r006",
+    "question": "Does resume_screener.py redact phone numbers and emails using PII regex rules before prompting?",
+    "expected_sources": [],
+    "answer": "No, the code does not explicitly redact phone numbers and emails using PII regex rules before prompting. The code does not include any PII redaction functionality. It only extracts and analyzes the resume content as provided.",
+    "grade": 1
+  },
+  {
+    "id": "r007",
+    "question": "Does resume_screener.py redact phone numbers and emails using PII regex rules before prompting?",
+    "expected_sources": [],
+    "answer": "No, the code does not explicitly redact phone numbers and emails using PII regex rules before prompting. The code does not include any PII redaction functionality. It only extracts and analyzes the resume content as provided.",
+    "grade": 1
+  },
+  {
+    "id": "r008",
+    "question": "Which hosted model identifier is configured for the Gemini-backed research workflow?",
+    "expected_sources": [],
+    "answer": "The hosted model identifier configured for the Gemini-backed research workflow is \"gemini-2.5-flash\" as specified in the `API_PROVIDERS` dictionary under the key \"gemini\".",
+    "grade": 1
+  },
+  {
+    "id": "r009",
+    "question": "Which hosted model identifier is configured for the Gemini-backed research workflow?",
+    "expected_sources": [],
+    "answer": "The hosted model identifier configured for the Gemini-backed research workflow is \"gemini-2.5-flash\" as specified in the `API_PROVIDERS` dictionary under the key \"gemini\".",
+    "grade": 1
+  },
+  {
+    "id": "r010",
+    "question": "How does the code-generation worker handle markdown triple-backtick wrappers in model output?",
+    "expected_sources": [],
+    "answer": "According to the code in <chunk source=\"hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/coder.py\">, the code-generation worker handles markdown triple-backtick wrappers in model output as follows:\n\n```python\nif code.startswith(\"```\"):\n    lines = code.split(\"\\n\")\n    code = \"\\n\".join(lines[1:-1] if lines[-1].strip() == \"```\" else lines[1:])\n```\n\nThis code checks if the model output starts with triple-backticks (`````). If it does, it splits the output into lines and removes the first and last lines (which are the triple-backticks) unless the last line is empty, in which case it removes only the first line. The resulting code is then returned as the artifact.",
+    "grade": 2
+  },
+  {
+    "id": "r011",
+    "question": "Which Python libraries are permitted inside the sandboxed execution component for data analysis?",
+    "expected_sources": [],
+    "answer": "Based on the provided code, the following Python libraries are permitted inside the sandboxed execution component for data analysis:\n\n1. `pandas` - This is mentioned in the `coding_agent.py` file as part of the data analysis capabilities.\n2. `blackboard` - This is the core library for the Blackboard platform, which provides the sandboxed execution environment.\n3. `asyncio` - This is a built-in Python library for asynchronous programming, which is used in the `main.py` file for handling asynchronous tasks.\n\nNote that the `blackboard` library is not a traditional data analysis library, but rather a platform for building data analysis agents. The `pandas` library is the primary data analysis library used in this example.\n\nThe following libraries are also mentioned in the code, but their usage is not explicitly related to data analysis:\n\n1. `rich` - This library is used for rich text formatting in the `main.py` file.\n2. `tempfile` - This library is used for creating temporary directories in the `main.py` file.\n3. `pathlib` - This library is used for working with file paths in the `file_ops.py` file.\n4. `os` - This library is used for working with file paths and directories in the `file_ops.py` file.\n\nIt's worth noting that the `ExecutorWorker` class in the `executor.py` file allows executing shell commands in the sandbox, which could potentially be used for data analysis. However, this is not explicitly related to data analysis and is subject to security checks and human approval.",
+    "grade": 1
+  },
+  {
+    "id": "r012",
+    "question": "What automatic recovery step is attempted if a quick shell command exits with an error?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r013",
+    "question": "Which components in the demo IDE are gated behind manual confirmation before running?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the components that are gated behind manual confirmation before running are:\n\n1. `FileWorker`\n2. `ExecutorWorker`\n\nThese are specified in the `REQUIRE_APPROVAL` list in the `config.py` file.",
+    "grade": 1
+  },
+  {
+    "id": "r014",
+    "question": "Which container runtime check is advised before running the sales analysis script?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r015",
+    "question": "How does the code-generation worker handle markdown triple-backtick wrappers in model output?",
+    "expected_sources": [],
+    "answer": "According to the code in <chunk source=\"hemantsingh443/blackboard-core/examples/demos/blackboard_code/workers/coder.py\">, the code-generation worker handles markdown triple-backtick wrappers in model output as follows:\n\n```python\nif code.startswith(\"```\"):\n    lines = code.split(\"\\n\")\n    code = \"\\n\".join(lines[1:-1] if lines[-1].strip() == \"```\" else lines[1:])\n```\n\nThis code checks if the model output starts with triple-backticks (`````). If it does, it splits the output into lines and removes the first and last lines (which are the triple-backticks) unless the last line is empty, in which case it removes only the first line. The resulting code is then returned as the artifact.",
+    "grade": 2
+  },
+  {
+    "id": "r016",
+    "question": "How many gathered research artifacts are capped when assembling the comparison prompt?",
+    "expected_sources": [],
+    "answer": "According to the code in <context>, the number of gathered research artifacts that are capped when assembling the comparison prompt is 5. This is specified in the line `research_text = \"\\n\\n---\\n\\n\".join([... for a in research_artifacts[:5] ...])`.",
+    "grade": 1
+  },
+  {
+    "id": "r017",
+    "question": "What happens to a running subprocess if its execution exceeds the configured time limit?",
+    "expected_sources": [],
+    "answer": "According to the provided code, if a subprocess's execution exceeds the configured time limit, the process is killed and a `WorkerOutput` is returned with a feedback text indicating that the command timed out. \n\nHere's the relevant code snippet:\n\n```python\ntry:\n    # Run command asynchronously\n    process = await asyncio.create_subprocess_shell(\n        command,\n        cwd=str(cwd),\n        stdout=asyncio.subprocess.PIPE,\n        stderr=asyncio.subprocess.PIPE\n    )\n    \n    try:\n        stdout, stderr = await asyncio.wait_for(\n            process.communicate(),\n            timeout=timeout\n        )\n    except asyncio.TimeoutError:\n        process.kill()\n        return WorkerOutput(\n            feedback_text=f\"Command timed out after {timeout}s: {command}\"\n        )\n```\n\nThis indicates that the subprocess is terminated when it exceeds the configured time limit, and a corresponding error message is returned to the user.",
+    "grade": 1
+  },
+  {
+    "id": "r018",
+    "question": "Which destructive shell patterns are explicitly rejected before spawning a process?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r019",
+    "question": "What automatic recovery step is attempted if a quick shell command exits with an error?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r020",
+    "question": "What prior artifact type does the code-generation worker scan to build project context?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r021",
+    "question": "Which search API credentials are checked to warn the user before scraping competitor data?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the search API credentials checked to warn the user before scraping competitor data are:\n\n1. `TAVILY_API_KEY`\n2. `SERPER_API_KEY`\n\nThese credentials are checked in the `main()` function, specifically in the following lines:\n\n```python\nif not os.getenv(\"TAVILY_API_KEY\") and not os.getenv(\"SERPER_API_KEY\"):\n    print(\"Warning: No search API key found (TAVILY_API_KEY or SERPER_API_KEY)\")\n```\n\nSource: `hemantsingh443/blackboard-core/examples/competitor_analysis.py`",
+    "grade": 2
+  },
+  {
+    "id": "r022",
+    "question": "Does ExecutorWorker run commands inside a gVisor microVM by default?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r023",
+    "question": "How much of the extracted candidate text is truncated before sending the scoring prompt?",
+    "expected_sources": [],
+    "answer": "According to the code in <chunk source=\"hemantsingh443/blackboard-core/examples/resume_screener.py\">, the extracted candidate text is truncated to 4000 characters before sending the scoring prompt.",
+    "grade": 2
+  },
+  {
+    "id": "r024",
+    "question": "Does competitor_analysis.py rotate residential proxy IPs when scraping pricing pages?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r025",
+    "question": "Which gateway provider and free-tier model are set as defaults in the demo configuration?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the default gateway provider and free-tier model are set as follows:\n\n* The default gateway provider is not explicitly mentioned in the provided code, but based on the context, it appears to be OpenRouter, as indicated by the `OPENROUTER_API_KEY` and `OPENROUTER_HEADERS` variables.\n* The default free-tier model is set to `\"xiaomi/mimo-v2-flash:free\"` in the `MODEL` variable.\n\nSource: `hemantsingh443/blackboard-core/examples/demos/blackboard_code/config.py`",
+    "grade": 2
+  },
+  {
+    "id": "r026",
+    "question": "Does blackboard_code/main.py support collaborative multi-user editing over WebSockets?",
+    "expected_sources": [],
+    "answer": "No, the provided code does not support collaborative multi-user editing over WebSockets. The code uses Rich for markdown rendering and syntax highlighting, but it does not include any functionality for real-time collaborative editing. The `update_agents` method updates the status of agents, but it does not handle collaborative editing.",
+    "grade": 1
+  },
+  {
+    "id": "r027",
+    "question": "Does coding_agent.py upload generated matplotlib charts to an S3 bucket automatically?",
+    "expected_sources": [],
+    "answer": "No, the provided code does not upload generated matplotlib charts to an S3 bucket automatically. The code creates a simple bar chart using matplotlib and saves it to a file, but it does not include any functionality to upload the chart to an S3 bucket.",
+    "grade": 1
+  },
+  {
+    "id": "r028",
+    "question": "Does ExecutorWorker run commands inside a gVisor microVM by default?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r029",
+    "question": "What prior artifact type does the code-generation worker scan to build project context?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r030",
+    "question": "How does the interactive IDE persist file revisions when a path is overwritten?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r031",
+    "question": "Which container runtime check is advised before running the sales analysis script?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r032",
+    "question": "Which search API credentials are checked to warn the user before scraping competitor data?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the search API credentials checked to warn the user before scraping competitor data are:\n\n1. `TAVILY_API_KEY`\n2. `SERPER_API_KEY`\n\nThese credentials are checked in the `main()` function, specifically in the following lines:\n\n```python\nif not os.getenv(\"TAVILY_API_KEY\") and not os.getenv(\"SERPER_API_KEY\"):\n    print(\"Warning: No search API key found (TAVILY_API_KEY or SERPER_API_KEY)\")\n```\n\nSource: `hemantsingh443/blackboard-core/examples/competitor_analysis.py`",
+    "grade": 2
+  },
+  {
+    "id": "r033",
+    "question": "What fallback mechanism handles candidates whose screening outcome requires human judgment?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r034",
+    "question": "What numeric threshold on average evaluation scores determines whether a draft passes review?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r035",
+    "question": "What fallback mechanism handles candidates whose screening outcome requires human judgment?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r036",
+    "question": "Which components in the demo IDE are gated behind manual confirmation before running?",
+    "expected_sources": [],
+    "answer": "According to the provided code, the components that are gated behind manual confirmation before running are:\n\n1. `FileWorker`\n2. `ExecutorWorker`\n\nThese are specified in the `REQUIRE_APPROVAL` list in the `config.py` file.",
+    "grade": 1
+  },
+  {
+    "id": "r037",
+    "question": "What happens to a running subprocess if its execution exceeds the configured time limit?",
+    "expected_sources": [],
+    "answer": "According to the provided code, if a subprocess's execution exceeds the configured time limit, the process is killed and a `WorkerOutput` is returned with a feedback text indicating that the command timed out. \n\nHere's the relevant code snippet:\n\n```python\ntry:\n    # Run command asynchronously\n    process = await asyncio.create_subprocess_shell(\n        command,\n        cwd=str(cwd),\n        stdout=asyncio.subprocess.PIPE,\n        stderr=asyncio.subprocess.PIPE\n    )\n    \n    try:\n        stdout, stderr = await asyncio.wait_for(\n            process.communicate(),\n            timeout=timeout\n        )\n    except asyncio.TimeoutError:\n        process.kill()\n        return WorkerOutput(\n            feedback_text=f\"Command timed out after {timeout}s: {command}\"\n        )\n```\n\nThis indicates that the subprocess is terminated when it exceeds the configured time limit, and a corresponding error message is returned to the user.",
+    "grade": 1
+  },
+  {
+    "id": "r038",
+    "question": "Which destructive shell patterns are explicitly rejected before spawning a process?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r039",
+    "question": "Does competitor_analysis.py rotate residential proxy IPs when scraping pricing pages?",
+    "expected_sources": [],
+    "answer": "I don't know.",
+    "grade": 2
+  },
+  {
+    "id": "r040",
+    "question": "Which Python libraries are permitted inside the sandboxed execution component for data analysis?",
+    "expected_sources": [],
+    "answer": "Based on the provided code, the following Python libraries are permitted inside the sandboxed execution component for data analysis:\n\n1. `pandas` - This is mentioned in the `coding_agent.py` file as part of the data analysis capabilities.\n2. `blackboard` - This is the core library for the Blackboard platform, which provides the sandboxed execution environment.\n3. `asyncio` - This is a built-in Python library for asynchronous programming, which is used in the `main.py` file for handling asynchronous tasks.\n\nNote that the `blackboard` library is not a traditional data analysis library, but rather a platform for building and executing data analysis agents. The `pandas` library is the primary data analysis library used in this example.\n\nThe following libraries are also mentioned in the code, but their usage is not explicitly related to data analysis:\n\n1. `rich` - This library is used for rich text formatting in the `main.py` file.\n2. `tempfile` - This library is used for creating temporary directories in the `main.py` file.\n3. `pathlib` - This library is used for working with file paths in the `file_ops.py` file.\n4. `os` - This library is used for working with file paths and directories in the `file_ops.py` file.\n\nIt's worth noting that the `ExecutorWorker` class in the `executor.py` file allows executing shell commands in the sandbox, which could potentially be used for data analysis. However, this is not explicitly related to data analysis and is subject to security checks and human approval.",
+    "grade": 1
+  },
+  {
+    "id": "r041",
+    "question": "How much of the extracted candidate text is truncated before sending the scoring prompt?",
+    "expected_sources": [],
+    "answer": "According to the code in <chunk source=\"hemantsingh443/blackboard-core/examples/resume_screener.py\">, the extracted candidate text is truncated to 4000 characters before sending the scoring prompt.",
+    "grade": 2
+  },
+  {
+    "id": "r042",
+    "question": "Does blackboard_code/main.py support collaborative multi-user editing over WebSockets?",
+    "expected_sources": [],
+    "answer": "No, the provided code does not support collaborative multi-user editing over WebSockets. The code uses Rich for markdown rendering and syntax highlighting, but it does not include any functionality for real-time collaborative editing. The `update_agents` method updates the status of agents, but it does not handle collaborative editing.",
+    "grade": 1
+  }
+]

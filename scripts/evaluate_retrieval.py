@@ -26,6 +26,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Force rebuilding the index and measure index_seconds.",
     )
+    parser.add_argument(
+        "--failures-out",
+        type=Path,
+        default=None,
+        help="Optional JSONL path to dump per-question misses (hit@k == 0).",
+    )
     return parser.parse_args()
 
 
@@ -78,8 +84,29 @@ async def main() -> None:
         for (question, expected), ranked in zip(cases_inputs, ranked_lists, strict=True)
     ]
 
+
     report_k = max(KS)
     report = summarize_results(eval_cases, k=report_k)
+
+    if args.failures_out is not None:
+        args.failures_out.parent.mkdir(parents=True, exist_ok=True)
+        with args.failures_out.open("w", encoding="utf-8") as fh:
+            for case in eval_cases:
+                if not case.expected_sources:
+                    continue
+                top_ranked = list(case.ranked_sources[:report_k])
+                if not (set(top_ranked) & case.expected_sources):
+                    fh.write(
+                        json.dumps(
+                            {
+                                "question": case.question,
+                                "expected_sources": sorted(case.expected_sources),
+                                "retrieved_sources": top_ranked,
+                            },
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
 
     mean_query_seconds = round(sum(latencies) / len(latencies), 4) if latencies else 0.0
     num_chunks: int | None = None

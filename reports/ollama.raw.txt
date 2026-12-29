@@ -1,0 +1,26 @@
+Loaded 21 documents, 243 chunks.
+{
+  "timestamp_utc": "2026-12-29T17:03:20.353109+00:00",
+  "provider": "ollama",
+  "model": "nomic-embed-text",
+  "sentence_transformers_version": null,
+  "query_instruction": false,
+  "chunk_size": 800,
+  "chunk_overlap": 120,
+  "num_chunks": 243,
+  "top_k": 5,
+  "top_k_max": 5,
+  "total_cases": 21,
+  "retrieval_cases": 16,
+  "abstain_cases": 5,
+  "index_seconds": 3.79,
+  "mean_query_seconds": 0.0065,
+  "mrr": 0.768,
+  "map": 0.786,
+  "recall@5": 1.0,
+  "precision@5": 0.463,
+  "ndcg@5": 0.841,
+  "hit@1": 0.625,
+  "hit@3": 0.875,
+  "hit@5": 1.0
+}
