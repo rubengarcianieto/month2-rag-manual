@@ -141,7 +141,7 @@ async def test_st_embed_query_returns_3d_vector() -> None:
 
 
 async def test_st_embed_query_applies_bge_instruction() -> None:
-    """When st_query_instruction is True, the query starts with BGE_QUERY_INSTRUCTION."""
+    """Prefix the query with BGE_QUERY_INSTRUCTION when enabled."""
     fake_model = FakeModel(np.array([[0.1, 0.2, 0.3]], dtype=np.float32))
     config = RagConfig(st_query_instruction=True)
     embedder = SentenceTransformersEmbedder(config)

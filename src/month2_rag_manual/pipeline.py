@@ -6,7 +6,11 @@ from month2_rag_manual.chunker import chunk_documents
 from month2_rag_manual.config import RagConfig
 from month2_rag_manual.embedder import Embedder
 from month2_rag_manual.generator import GenerationResult, Generator
-from month2_rag_manual.loader import PRIVATE_PREFIX, deduplicate_documents, load_documents
+from month2_rag_manual.loader import (
+    PRIVATE_PREFIX,
+    deduplicate_documents,
+    load_documents,
+)
 from month2_rag_manual.retriever import SYSTEM_PROMPT, build_user_prompt, retrieve
 from month2_rag_manual.store import (
     MANIFEST_FILE,
